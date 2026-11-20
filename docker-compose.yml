@@ -1,0 +1,40 @@
+services:
+  # --- Qdrant Vector Database ---
+  qdrant:
+    image: qdrant/qdrant:latest
+    container_name: careerflow-qdrant
+    ports:
+      - "6333:6333"   # REST API
+      - "6334:6334"   # gRPC
+    volumes:
+      - qdrant_data:/qdrant/storage
+    environment:
+      - QDRANT__SERVICE__GRPC_PORT=6334
+    restart: unless-stopped
+
+  # --- Redis (for Celery task queue — future use) ---
+  redis:
+    image: redis:7-alpine
+    container_name: careerflow-redis
+    ports:
+      - "6379:6379"
+    restart: unless-stopped
+
+  # --- CareerFlow API ---
+  api:
+    build: .
+    container_name: careerflow-api
+    ports:
+      - "8000:8000"
+    env_file:
+      - .env
+    depends_on:
+      - qdrant
+      - redis
+    volumes:
+      - ./src:/app/src
+      - ./data:/app/data
+    restart: unless-stopped
+
+volumes:
+  qdrant_data:

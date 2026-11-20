@@ -1,0 +1,35 @@
+[
+  {
+    "category": "technical",
+    "role": "AI Engineer",
+    "questions": [
+      "Explain the difference between RAG and fine-tuning. When would you use each?",
+      "How would you design a multi-agent system where agents need to share context?",
+      "What are the trade-offs between using a vector database vs. a traditional database for semantic search?",
+      "Explain the transformer architecture. What makes self-attention powerful?",
+      "How do you evaluate the quality of an LLM's output in production?"
+    ]
+  },
+  {
+    "category": "behavioral",
+    "role": "general",
+    "questions": [
+      "Tell me about a time you had to learn a new technology quickly under pressure.",
+      "Describe a project where you had to collaborate with a difficult team member.",
+      "Give an example of when you failed at something. What did you learn?",
+      "Tell me about a time you had to make a decision with incomplete information.",
+      "Describe your most challenging project and how you overcame the obstacles."
+    ]
+  },
+  {
+    "category": "system_design",
+    "role": "AI Engineer",
+    "questions": [
+      "Design a real-time recommendation system for a job matching platform.",
+      "How would you architect a scalable multi-agent AI system?",
+      "Design an ATS (Applicant Tracking System) that uses AI for resume scoring.",
+      "How would you build a conversational AI career coach that maintains context across sessions?",
+      "Design a system that can analyze and compare thousands of job descriptions in real-time."
+    ]
+  }
+]
