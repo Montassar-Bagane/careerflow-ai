@@ -12,6 +12,7 @@ from __future__ import annotations
 
 from langchain_core.prompts import ChatPromptTemplate
 
+from src.agents._helpers import get_latest_user_message, safe_web_search
 from src.llm import get_llm
 
 
@@ -67,13 +68,15 @@ async def generate_cover_letter(state: dict) -> dict:
     target_company = state.get("target_company", "")
     job_desc = state.get("target_job_description", "")
 
-    # Get user message for additional context
-    messages = state.get("messages", [])
-    user_message = ""
-    for msg in reversed(messages):
-        if hasattr(msg, "type") and msg.type == "human":
-            user_message = msg.content
-            break
+    user_message = get_latest_user_message(state)
+
+    company_context = ""
+    if target_company:
+        hits = await safe_web_search(f"{target_company} company mission products", max_results=2)
+        if hits:
+            company_context = "\n\nCompany Research:\n" + "\n".join(
+                f"- {h.get('title', '')}: {h.get('content', '')[:250]}" for h in hits
+            )
 
     chain = build_cover_letter_chain()
 
@@ -82,7 +85,7 @@ async def generate_cover_letter(state: dict) -> dict:
         "resume_highlights": resume_text[:1500] if resume_text else "Not provided",
         "target_role": target_role,
         "target_company": target_company or "the company",
-        "job_description": job_desc or "Not provided",
+        "job_description": (job_desc or "Not provided") + company_context,
         "request": user_message or f"Write a cover letter for {target_role} at {target_company}",
     })
 

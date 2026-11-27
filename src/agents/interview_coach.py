@@ -10,9 +10,27 @@ Responsibilities:
 
 from __future__ import annotations
 
+import json
 from langchain_core.prompts import ChatPromptTemplate
 
+from src.agents._helpers import get_latest_user_message, safe_qdrant_search
+from src.config import get_settings
 from src.llm import get_llm
+
+
+def _load_sample_questions(category: str) -> list[str]:
+    """Load curated sample questions from data/interview_questions/sample.json."""
+    sample_path = get_settings().data_dir / "interview_questions" / "sample.json"
+    if not sample_path.exists():
+        return []
+    try:
+        items = json.loads(sample_path.read_text(encoding="utf-8"))
+        for entry in items:
+            if entry.get("category") == category:
+                return entry.get("questions", [])
+    except Exception:
+        return []
+    return []
 
 
 SYSTEM_PROMPT = """You are a Senior Technical Interview Coach with 15+ years of experience at top tech companies.
@@ -78,13 +96,7 @@ async def coach_interview(state: dict) -> dict:
     target_role = state.get("target_role", "AI Engineer")
     user_skills = state.get("user_skills", [])
 
-    # Get the latest user message
-    messages = state.get("messages", [])
-    user_message = ""
-    for msg in reversed(messages):
-        if hasattr(msg, "type") and msg.type == "human":
-            user_message = msg.content
-            break
+    user_message = get_latest_user_message(state)
 
     # Determine if user is answering a question or requesting questions
     interview_type = "technical"
@@ -93,17 +105,31 @@ async def coach_interview(state: dict) -> dict:
     elif any(word in user_message.lower() for word in ["system design", "architecture"]):
         interview_type = "system_design"
 
+    # Pull RAG context from Qdrant or local question bank
+    rag_hits = safe_qdrant_search(f"{target_role} {interview_type}", namespace="interview_questions", top_k=3)
+    sample_qs = _load_sample_questions(interview_type)
+    reference_qs = [h["text"] for h in rag_hits] or sample_qs
+
+    base_request = user_message or f"Generate 5 {interview_type} interview questions for {target_role}"
+    if reference_qs:
+        refs = "\n".join(f"- {q}" for q in reference_qs[:5])
+        base_request = f"{base_request}\n\nReference question bank:\n{refs}"
+
     chain = build_interview_coach_chain()
 
     response = await chain.ainvoke({
         "target_role": target_role,
         "user_skills": ", ".join(user_skills) if user_skills else "General",
         "interview_type": interview_type,
-        "request": user_message or f"Generate 5 {interview_type} interview questions for {target_role}",
+        "request": base_request,
     })
 
     return {
+        "interview_questions": reference_qs[:5],
         "current_agent": "interview_coach",
-        "agent_logs": [f"[InterviewCoach] {interview_type.title()} interview session for: {target_role}"],
+        "agent_logs": [
+            f"[InterviewCoach] {interview_type.title()} interview session for: {target_role} "
+            f"(refs={len(reference_qs)})"
+        ],
         "messages": [response],
     }

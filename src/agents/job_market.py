@@ -12,6 +12,12 @@ from __future__ import annotations
 
 from langchain_core.prompts import ChatPromptTemplate
 
+from src.agents._helpers import (
+    get_latest_user_message,
+    parse_llm_json,
+    safe_qdrant_search,
+    safe_web_search,
+)
 from src.llm import get_llm
 
 
@@ -77,13 +83,27 @@ async def search_jobs(state: dict) -> dict:
     target_role = state.get("target_role", "AI Engineer")
     target_industry = state.get("target_industry", "Technology")
 
-    # Get the latest user message as context
-    messages = state.get("messages", [])
-    user_query = ""
-    for msg in reversed(messages):
-        if hasattr(msg, "type") and msg.type == "human":
-            user_query = msg.content
-            break
+    user_query = get_latest_user_message(state)
+    base_query = user_query or f"Find job opportunities for a {target_role} in {target_industry}"
+
+    # Gather live web search + Qdrant RAG context when available
+    web_hits = await safe_web_search(f"{target_role} {target_industry} jobs hiring", max_results=4)
+    rag_hits = safe_qdrant_search(base_query, namespace="job_descriptions", top_k=3)
+
+    context_blocks = []
+    if web_hits:
+        formatted_web = "\n".join(
+            f"- {h.get('title', '')} ({h.get('url', '')}): {h.get('content', '')[:300]}"
+            for h in web_hits
+        )
+        context_blocks.append(f"Live Web Search Results:\n{formatted_web}")
+    if rag_hits:
+        formatted_rag = "\n".join(f"- {h.get('text', '')[:300]}" for h in rag_hits)
+        context_blocks.append(f"Stored Job Descriptions (Qdrant):\n{formatted_rag}")
+
+    enriched_query = base_query
+    if context_blocks:
+        enriched_query = f"{base_query}\n\n" + "\n\n".join(context_blocks)
 
     chain = build_job_market_chain()
 
@@ -93,11 +113,18 @@ async def search_jobs(state: dict) -> dict:
         "experience_years": experience,
         "target_role": target_role,
         "target_industry": target_industry,
-        "query": user_query or f"Find job opportunities for a {target_role} in {target_industry}",
+        "query": enriched_query,
     })
 
+    parsed = parse_llm_json(response.content)
+    job_matches = parsed.get("job_matches", []) if parsed else []
+
     return {
+        "job_listings": job_matches,
         "current_agent": "job_market",
-        "agent_logs": [f"[JobMarket] Market analysis complete for role: {target_role}"],
+        "agent_logs": [
+            f"[JobMarket] Market analysis complete for role: {target_role} "
+            f"(web={len(web_hits)}, rag={len(rag_hits)})"
+        ],
         "messages": [response],
     }

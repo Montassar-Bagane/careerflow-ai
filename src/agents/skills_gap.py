@@ -12,7 +12,9 @@ from __future__ import annotations
 
 from langchain_core.prompts import ChatPromptTemplate
 
+from src.agents._helpers import get_latest_user_message, parse_llm_json
 from src.llm import get_llm
+from src.tools.skill_matcher import match_skills
 
 
 SYSTEM_PROMPT = """You are a Career Development Strategist specializing in AI/Tech skills mapping.
@@ -81,13 +83,25 @@ async def analyze_skills_gap(state: dict) -> dict:
     target_role = state.get("target_role", "AI Engineer")
     target_industry = state.get("target_industry", "Technology")
 
-    # Get user query
-    messages = state.get("messages", [])
-    user_query = ""
-    for msg in reversed(messages):
-        if hasattr(msg, "type") and msg.type == "human":
-            user_query = msg.content
-            break
+    user_query = get_latest_user_message(state)
+
+    # Deterministic skill match baseline for common AI/Tech roles
+    role_baseline_skills = {
+        "ai engineer": ["Python", "Machine Learning", "Deep Learning", "LangChain", "LangGraph", "Docker", "FastAPI", "SQL"],
+        "data scientist": ["Python", "SQL", "Machine Learning", "Pandas", "Scikit-Learn", "Docker"],
+        "backend engineer": ["Python", "FastAPI", "SQL", "Docker", "Kubernetes", "CI/CD"],
+    }
+    expected = role_baseline_skills.get(target_role.lower(), ["Python", "Docker", "SQL", "CI/CD"])
+    match_report = match_skills(user_skills, expected)
+
+    base_query = user_query or f"Analyze skills gap for {target_role} position"
+    enriched_query = (
+        f"{base_query}\n\n"
+        f"[Skill Matcher Pre-Check against {target_role} baseline: "
+        f"match={match_report['match_percentage']}%, "
+        f"matched={match_report['matched_skills']}, "
+        f"missing={match_report['missing_skills']}]"
+    )
 
     chain = build_skills_gap_chain()
 
@@ -96,11 +110,21 @@ async def analyze_skills_gap(state: dict) -> dict:
         "experience_years": experience,
         "target_role": target_role,
         "target_industry": target_industry,
-        "query": user_query or f"Analyze skills gap for {target_role} position",
+        "query": enriched_query,
     })
 
+    parsed = parse_llm_json(response.content)
+    missing = (
+        [item.get("skill", "") for item in parsed.get("missing_skills", []) if isinstance(item, dict)]
+        if parsed else match_report["missing_skills"]
+    )
+
     return {
+        "missing_skills": missing,
         "current_agent": "skills_gap",
-        "agent_logs": [f"[SkillsGap] Gap analysis complete — target: {target_role}"],
+        "agent_logs": [
+            f"[SkillsGap] Gap analysis complete — target: {target_role} "
+            f"(baseline match={match_report['match_percentage']}%)"
+        ],
         "messages": [response],
     }

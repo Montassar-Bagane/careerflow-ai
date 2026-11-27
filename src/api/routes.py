@@ -51,6 +51,8 @@ async def chat(request: ChatRequest):
         input_state["target_company"] = request.target_company
     if request.target_job_description:
         input_state["target_job_description"] = request.target_job_description
+    if request.resume_text:
+        input_state["resume_text"] = request.resume_text
 
     # Config with thread_id for conversation persistence
     config = {"configurable": {"thread_id": request.thread_id}}

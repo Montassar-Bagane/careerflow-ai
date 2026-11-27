@@ -26,6 +26,7 @@ class ChatRequest(BaseModel):
     # Optional job/company context
     target_company: str | None = None
     target_job_description: str | None = None
+    resume_text: str | None = None
 
 
 class ChatResponse(BaseModel):

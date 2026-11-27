@@ -5,9 +5,9 @@ Run with:
     streamlit run frontend/app.py
 """
 
+import os
 import streamlit as st
 import httpx
-import asyncio
 
 # ── Page Config ─────────────────────────────────────────────────
 st.set_page_config(
@@ -18,7 +18,7 @@ st.set_page_config(
 )
 
 # ── Constants ───────────────────────────────────────────────────
-API_BASE = "http://localhost:8000/api/v1"
+API_BASE = os.getenv("API_BASE", "http://localhost:8000/api/v1")
 
 
 # ── Session State Init ──────────────────────────────────────────
@@ -166,11 +166,7 @@ if prompt := st.chat_input("Ask me anything about your career..."):
 
                 # Add resume text if available
                 if st.session_state.resume_text:
-                    # Include resume context in the message
-                    payload["message"] = (
-                        f"{prompt}\n\n"
-                        f"[Resume context: {st.session_state.resume_text[:2000]}]"
-                    )
+                    payload["resume_text"] = st.session_state.resume_text
 
                 response = httpx.post(
                     f"{API_BASE}/chat",

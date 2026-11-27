@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CV — Montassar Bagané</title>
+    <style>
+        *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Calibri', 'Segoe UI', Arial, sans-serif;
+            font-size: 9.5pt;
+            line-height: 1.32;
+            color: #2D2D2D;
+            background: #C0C4C8;
+        }
+
+        a { color: #1A6BA0; text-decoration: none; }
+        a:hover { text-decoration: underline; }
+
+        /* PAGE — screen preview */
+        .page {
+            width: 210mm;
+            height: 297mm;
+            margin: 20px auto;
+            background: #fff;
+            box-shadow: 0 4px 24px rgba(0,0,0,0.14);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            padding: 0 16mm;
+        }
+
+        .content { max-width: 100%; }
+
+        /* HEADER */
+        .header {
+            border-bottom: 2.5px solid #1A3C5E;
+            padding-bottom: 7px;
+            margin-bottom: 8px;
+        }
+        .header h1 {
+            font-size: 23pt;
+            font-weight: 800;
+            color: #1A3C5E;
+            letter-spacing: 1px;
+            margin-bottom: 1px;
+        }
+        .tagline {
+            font-size: 10.5pt;
+            font-weight: 600;
+            color: #3A3A3A;
+            margin-bottom: 6px;
+        }
+        .contact-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 2px 13px;
+            font-size: 8.5pt;
+            color: #4A4A4A;
+        }
+        .contact-row .item {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            white-space: nowrap;
+        }
+        .contact-row svg {
+            width: 11px; height: 11px;
+            color: #1A3C5E;
+            flex-shrink: 0;
+        }
+
+        /* SECTIONS */
+        .section { margin-bottom: 7px; }
+        h2.sec {
+            font-size: 10pt;
+            font-weight: 700;
+            color: #1A3C5E;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            border-bottom: 1.5px solid #1A3C5E;
+            padding-bottom: 2px;
+            margin-bottom: 4px;
+        }
+
+        /* SUMMARY */
+        .summary {
+            font-size: 9pt;
+            color: #444;
+            line-height: 1.45;
+            text-align: justify;
+        }
+
+        /* ENTRIES */
+        .entry { margin-bottom: 6px; }
+        .entry-head {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+        }
+        .entry-title { font-weight: 700; font-size: 9.5pt; color: #1C1C1C; }
+        .entry-date { font-size: 8pt; color: #777; font-style: italic; white-space: nowrap; margin-left: 8px; }
+        .entry-sub { font-size: 8.5pt; color: #1A6BA0; margin-bottom: 2px; }
+        .entry-tech { font-size: 8pt; color: #666; margin-bottom: 2px; }
+        .entry-tech strong { color: #444; }
+
+        ul.bl { list-style: none; padding-left: 0; }
+        ul.bl li {
+            padding-left: 12px;
+            position: relative;
+            margin-bottom: 1px;
+            font-size: 9pt;
+            line-height: 1.38;
+        }
+        ul.bl li::before {
+            content: "▪";
+            position: absolute;
+            left: 0;
+            color: #1A3C5E;
+            font-size: 7pt;
+            top: 1px;
+        }
+
+        /* EDUCATION */
+        .edu { margin-bottom: 3px; }
+        .edu-head { display: flex; justify-content: space-between; align-items: baseline; }
+        .edu-deg { font-weight: 700; font-size: 9pt; color: #1C1C1C; }
+        .edu-date { font-size: 8pt; color: #777; font-style: italic; white-space: nowrap; }
+        .edu-school { font-size: 8.5pt; color: #666; }
+
+        /* SKILLS */
+        .skills-grid {
+            display: grid;
+            grid-template-columns: 130px 1fr;
+            gap: 1px 8px;
+            font-size: 9pt;
+        }
+        .sk-cat { font-weight: 700; color: #1C1C1C; white-space: nowrap; }
+        .sk-items { color: #333; }
+
+        /* BOTTOM */
+        .bottom-row { display: flex; gap: 30px; }
+        .bottom-col { flex: 1; }
+        .lang-line { font-size: 9pt; margin-bottom: 1px; }
+        .lang-line strong { color: #1C1C1C; }
+        .lang-line span { color: #666; }
+        .interest-text { font-size: 9pt; color: #444; }
+
+        /* PRINT */
+        @media print {
+            body { background: #fff; margin: 0; }
+            .page {
+                margin: 0;
+                box-shadow: none;
+                width: 100%;
+                height: 100vh;
+                padding: 0 14mm;
+                display: flex;
+                flex-direction: column;
+                justify-content: center;
+            }
+            @page { size: A4; margin: 0; }
+        }
+    </style>
+</head>
+<body>
+<div class="page">
+<div class="content">
+
+    <!-- HEADER -->
+    <header class="header">
+        <h1>MONTASSAR BAGANÉ</h1>
+        <div class="tagline">AI Engineering Student | Agentic AI, Multi-Agent Systems &amp; LLM Applications</div>
+        <div class="contact-row">
+            <span class="item">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/></svg>
+                Jammel, Monastir, Tunisia
+            </span>
+            <span class="item">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07 19.5 19.5 0 01-6-6A19.79 19.79 0 012.12 4.11 2 2 0 014.11 2h3a2 2 0 012 1.72c.13.96.36 1.9.7 2.81a2 2 0 01-.45 2.11L8.09 9.91a16 16 0 006 6l1.27-1.27a2 2 0 012.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0122 16.92z"/></svg>
+                +216 96 617 702
+            </span>
+            <span class="item">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+                <a href="mailto:montassar.bagane@gmail.com">montassar.bagane@gmail.com</a>
+            </span>
+            <span class="item">
+                <svg viewBox="0 0 24 24" fill="currentColor"><path d="M19 3a2 2 0 012 2v14a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h14m-.5 15.5v-5.3a3.26 3.26 0 00-3.26-3.26c-.85 0-1.84.52-2.32 1.3v-1.11h-2.79v8.37h2.79v-4.93c0-.77.62-1.4 1.39-1.4a1.4 1.4 0 011.4 1.4v4.93h2.79M6.88 8.56a1.68 1.68 0 001.68-1.68c0-.93-.75-1.69-1.68-1.69a1.69 1.69 0 00-1.69 1.69c0 .93.76 1.68 1.69 1.68m1.39 9.94v-8.37H5.5v8.37h2.77z"/></svg>
+                <a href="https://www.linkedin.com/in/montassar-bagane/">linkedin.com/in/montassar-bagane</a>
+            </span>
+            <span class="item">
+                <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 .3C5.37.3 0 5.67 0 12.3c0 5.3 3.44 9.8 8.21 11.39.6.11.82-.26.82-.58v-2.04c-3.34.72-4.04-1.61-4.04-1.61-.55-1.39-1.34-1.76-1.34-1.76-1.09-.74.08-.73.08-.73 1.2.08 1.84 1.24 1.84 1.24 1.07 1.83 2.81 1.3 3.5 1 .1-.78.42-1.3.76-1.6-2.67-.3-5.47-1.33-5.47-5.93 0-1.31.47-2.38 1.24-3.22-.14-.3-.54-1.52.1-3.18 0 0 1-.32 3.3 1.23.96-.27 1.98-.4 3-.4 1.02 0 2.04.13 3 .4 2.28-1.55 3.28-1.23 3.28-1.23.65 1.65.24 2.87.12 3.18.77.84 1.23 1.91 1.23 3.22 0 4.61-2.8 5.63-5.48 5.92.42.36.81 1.1.81 2.22v3.29c0 .31.21.69.82.57C20.57 22.09 24 17.59 24 12.3 24 5.67 18.63.3 12 .3z"/></svg>
+                <a href="https://github.com/Montassar-Bagane">github.com/Montassar-Bagane</a>
+            </span>
+        </div>
+    </header>
+
+    <!-- SUMMARY -->
+    <section class="section">
+        <h2 class="sec">Summary</h2>
+        <p class="summary">
+            <strong>Final-year AI engineering student</strong> with hands-on experience building and deploying agentic AI systems in production. Designed multi-agent platforms, conversational AI advisors, and intelligent recruitment tools using LLM orchestration, RAG, and deterministic scoring. <strong>Seeking a PFE internship in Agentic AI.</strong>
+        </p>
+    </section>
+
+    <!-- EDUCATION -->
+    <section class="section">
+        <h2 class="sec">Education</h2>
+        <div class="edu">
+            <div class="edu-head">
+                <span class="edu-deg">National Engineering Degree in Artificial Intelligence &amp; Data Science</span>
+                <span class="edu-date">2024 – 2027</span>
+            </div>
+            <div class="edu-school">EPI Digital School — Final year (5th year)</div>
+        </div>
+        <div class="edu">
+            <div class="edu-head">
+                <span class="edu-deg">Bachelor's Degree in Software Engineering &amp; Information Systems</span>
+                <span class="edu-date">2021 – 2024</span>
+            </div>
+            <div class="edu-school">Faculty of Sciences of Monastir</div>
+        </div>
+    </section>
+
+    <!-- INTERNSHIPS -->
+    <section class="section">
+        <h2 class="sec">Internships</h2>
+        <div class="entry">
+            <div class="entry-head">
+                <span class="entry-title">AI Developer Intern</span>
+                <span class="entry-date">Summer 2026</span>
+            </div>
+            <div class="entry-sub">WebDesign — letsbebio.tn | Online Beauty &amp; Parapharmacy Store</div>
+            <div class="entry-tech"><strong>Stack:</strong> Python · FastAPI · Groq API (Llama 3.3) · sentence-transformers · MySQL · Docker · WordPress / WooCommerce</div>
+            <ul class="bl">
+                <li>Built and deployed a conversational AI advisor with deterministic clinical scoring (zero hallucination) over a live catalogue of 500+ products</li>
+                <li>Designed a multi-criteria matching engine (skin type, concerns, budget) with automatic filter relaxation ensuring zero dead-end results</li>
+                <li>Implemented a trilingual NLP normalizer (French / Tunisian Arabic / Arabizi) to process colloquial dialect natively</li>
+                <li>Developed a WordPress plugin with interactive chat widget and one-click full-routine checkout</li>
+                <li>Created a validation pipeline with 22 clinical benchmark profiles for quality assurance and regression testing</li>
+            </ul>
+        </div>
+
+        <div class="entry">
+            <div class="entry-head">
+                <span class="entry-title">Full-Stack Developer Intern (Bachelor PFE)</span>
+                <span class="entry-date">2024</span>
+            </div>
+            <div class="entry-sub">Webisoft — RecruiterHub | Talent Acquisition &amp; Recruitment Platform</div>
+            <div class="entry-tech"><strong>Stack:</strong> Angular 13 · Spring Boot 3 · Java 21 · MySQL 8 · Docker · JWT · Nginx · Swagger</div>
+            <ul class="bl">
+                <li>Built a full-stack role-based recruitment platform with 3 portals (Candidate, Recruiter, Admin) using Angular SPA and Spring Boot REST API</li>
+                <li>Implemented stateless JWT authentication with Spring Security, OTP-based password recovery, and role-guarded access control</li>
+                <li>Developed dynamic job matching, embedded PDF resume viewing, and automated application tracking workflows</li>
+                <li>Containerized the entire stack with multi-stage Dockerfiles and Nginx reverse proxy for production deployment</li>
+            </ul>
+        </div>
+    </section>
+
+    <!-- PROJECTS -->
+    <section class="section">
+        <h2 class="sec">Projects</h2>
+
+        <div class="entry">
+            <div class="entry-head">
+                <span class="entry-title">CareerFlow AI — Multi-Agent Career Intelligence Platform</span>
+                <span class="entry-date">Personal Project</span>
+            </div>
+            <div class="entry-tech"><strong>Stack:</strong> Python · LangGraph · LangChain · FastAPI · Groq API · Ollama · Qdrant · Streamlit · Docker Compose · LangSmith</div>
+            <ul class="bl">
+                <li>Architected 6 specialized AI agents orchestrated via LangGraph (state machine) with automatic quality checks and retry</li>
+                <li>Developed agents for resume analysis (ATS score 0–100), optimization, interview coaching (STAR method), and cover letter generation</li>
+                <li>Integrated Qdrant vector DB for semantic memory and RAG with local embeddings (sentence-transformers)</li>
+                <li>Built a REST API (FastAPI) and interactive UI (Streamlit) supporting multi-LLM (Groq cloud + Ollama local) with LangSmith observability</li>
+            </ul>
+        </div>
+    </section>
+
+    <!-- SKILLS -->
+    <section class="section">
+        <h2 class="sec">Technical Skills</h2>
+        <div class="skills-grid">
+            <span class="sk-cat">AI &amp; LLM</span>
+            <span class="sk-items">Agentic AI, ReAct Agents, RAG, LLM Integration (Groq, Ollama, Llama 3.x), Prompt Engineering, NLP, Semantic Search</span>
+            <span class="sk-cat">Frameworks</span>
+            <span class="sk-items">LangGraph, LangChain, FastAPI, Spring Boot, Angular, Streamlit, sentence-transformers, Pydantic</span>
+            <span class="sk-cat">Languages</span>
+            <span class="sk-items">Python, Java, TypeScript, JavaScript, SQL</span>
+            <span class="sk-cat">Databases</span>
+            <span class="sk-items">Qdrant (Vector DB), MySQL / MariaDB</span>
+            <span class="sk-cat">DevOps &amp; Tools</span>
+            <span class="sk-items">Docker, Docker Compose, Git, LangSmith, Nginx, Uvicorn, Swagger</span>
+        </div>
+    </section>
+
+    <!-- LANGUAGES + INTERESTS -->
+    <div class="bottom-row">
+        <section class="section bottom-col">
+            <h2 class="sec">Languages</h2>
+            <div class="lang-line"><strong>Arabic</strong> <span>— Native</span></div>
+            <div class="lang-line"><strong>English</strong> <span>— Upper Intermediate</span></div>
+            <div class="lang-line"><strong>French</strong> <span>— Intermediate</span></div>
+        </section>
+        <section class="section bottom-col">
+            <h2 class="sec">Interests</h2>
+            <div class="interest-text">Volunteering · Teamwork · Intellectual Curiosity · Reading</div>
+        </section>
+    </div>
+
+</div>
+</div>
+</body>
+</html>
