@@ -18,7 +18,17 @@ st.set_page_config(
 )
 
 # ── Constants ───────────────────────────────────────────────────
-API_BASE = os.getenv("API_BASE", "http://localhost:8000/api/v1")
+def _get_api_base() -> str:
+    env_val = os.getenv("API_BASE")
+    if env_val:
+        return env_val
+    try:
+        return st.secrets.get("API_BASE", "http://localhost:8000/api/v1")
+    except Exception:
+        return "http://localhost:8000/api/v1"
+
+
+API_BASE = _get_api_base()
 
 
 # ── Session State Init ──────────────────────────────────────────
