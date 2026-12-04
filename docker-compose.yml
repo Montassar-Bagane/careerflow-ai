@@ -24,6 +24,7 @@ services:
   api:
     build: .
     container_name: careerflow-api
+    command: uvicorn src.api.main:app --host 0.0.0.0 --port 8000
     ports:
       - "8000:8000"
     env_file:

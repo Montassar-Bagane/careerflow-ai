@@ -17,9 +17,12 @@ RUN pip install --no-cache-dir .
 # Copy source code
 COPY src/ src/
 COPY data/ data/
+COPY frontend/ frontend/
+COPY start.sh .
+RUN sed -i 's/\r$//' start.sh
 
-# Expose API port
-EXPOSE 8000
+# Expose API & UI ports
+EXPOSE 8000 8501
 
-# Run the API server
-CMD ["uvicorn", "src.api.main:app", "--host", "0.0.0.0", "--port", "8000"]
+# Run FastAPI backend + Streamlit UI
+CMD ["sh", "start.sh"]
