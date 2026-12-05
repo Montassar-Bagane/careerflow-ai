@@ -16,7 +16,6 @@ from src.agents._helpers import get_latest_user_message, parse_llm_json
 from src.llm import get_llm
 from src.tools.skill_matcher import match_skills
 
-
 SYSTEM_PROMPT = """You are a Career Development Strategist specializing in AI/Tech skills mapping.
 
 Analyze the gap between a candidate's current skills and their target role requirements.

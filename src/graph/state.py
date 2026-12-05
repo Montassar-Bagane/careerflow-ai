@@ -7,12 +7,10 @@ LangGraph automatically tracks changes and handles checkpointing.
 
 from __future__ import annotations
 
-from typing import Annotated, Any, Literal
 from operator import add
+from typing import Annotated, Any, Literal
 
-from typing_extensions import TypedDict
 from langgraph.graph import MessagesState
-
 
 # ── Intent types the router can classify ────────────────────────
 AgentIntent = Literal[

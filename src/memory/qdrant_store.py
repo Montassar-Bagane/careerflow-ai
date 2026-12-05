@@ -98,6 +98,7 @@ class QdrantMemory:
             Number of documents upserted.
         """
         import uuid
+
         from qdrant_client.models import PointStruct
 
         self.ensure_collection()
@@ -145,7 +146,7 @@ class QdrantMemory:
         Returns:
             List of dicts with keys: id, text, score, metadata.
         """
-        from qdrant_client.models import Filter, FieldCondition, MatchValue
+        from qdrant_client.models import FieldCondition, Filter, MatchValue
 
         self.ensure_collection()
 
@@ -184,7 +185,7 @@ class QdrantMemory:
 
     def delete_namespace(self, namespace: str) -> bool:
         """Delete all documents in a namespace."""
-        from qdrant_client.models import Filter, FieldCondition, MatchValue
+        from qdrant_client.models import FieldCondition, Filter, MatchValue
 
         self.client.delete(
             collection_name=self.collection_name,

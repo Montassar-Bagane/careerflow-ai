@@ -15,7 +15,6 @@ from langchain_core.prompts import ChatPromptTemplate
 from src.agents._helpers import get_latest_user_message, safe_web_search
 from src.llm import get_llm
 
-
 SYSTEM_PROMPT = """You are a Professional Cover Letter Writer who creates compelling, personalized cover letters.
 
 Guidelines:

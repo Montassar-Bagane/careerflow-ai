@@ -7,7 +7,6 @@ Uses fuzzy matching and synonym mapping to handle variations like
 
 from __future__ import annotations
 
-
 # ── Skill Synonyms ──────────────────────────────────────────────
 SKILL_SYNONYMS: dict[str, set[str]] = {
     "python": {"python", "python3", "py"},

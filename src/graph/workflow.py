@@ -15,23 +15,21 @@ Usage:
 
 from __future__ import annotations
 
-from langchain_core.messages import AIMessage
-from langgraph.graph import StateGraph, START, END
 from langgraph.checkpoint.memory import MemorySaver
+from langgraph.graph import END, START, StateGraph
 
-from src.graph.state import CareerFlowState
+from src.graph.edges import route_by_intent, router_node, should_retry
 from src.graph.nodes import (
+    cover_letter_node,
+    interview_coach_node,
+    job_market_node,
+    quality_check_node,
     resume_analyzer_node,
     resume_optimizer_node,
-    job_market_node,
-    interview_coach_node,
     skills_gap_node,
-    cover_letter_node,
-    quality_check_node,
 )
-from src.graph.edges import router_node, route_by_intent, should_retry
+from src.graph.state import CareerFlowState
 from src.llm import get_llm
-
 
 # ── General Chat Handler ────────────────────────────────────────
 
@@ -48,7 +46,7 @@ async def general_chat_node(state: dict) -> dict:
             user_msg = msg.content
             break
 
-    from langchain_core.messages import SystemMessage, HumanMessage
+    from langchain_core.messages import HumanMessage, SystemMessage
 
     response = await llm.ainvoke([
         SystemMessage(content=(

@@ -9,13 +9,12 @@ from __future__ import annotations
 
 import asyncio
 
+from langchain_core.messages import AIMessage, HumanMessage
 from rich.console import Console
-from rich.panel import Panel
 from rich.markdown import Markdown
-from langchain_core.messages import HumanMessage, AIMessage
+from rich.panel import Panel
 
 from src.graph.workflow import build_graph
-
 
 console = Console()
 

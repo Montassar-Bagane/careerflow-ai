@@ -9,13 +9,12 @@ from __future__ import annotations
 
 from langchain_core.messages import AIMessage
 
+from src.agents.cover_letter import generate_cover_letter
+from src.agents.interview_coach import coach_interview
+from src.agents.job_market import search_jobs
 from src.agents.resume_analyzer import analyze_resume
 from src.agents.resume_optimizer import optimize_resume
-from src.agents.job_market import search_jobs
-from src.agents.interview_coach import coach_interview
 from src.agents.skills_gap import analyze_skills_gap
-from src.agents.cover_letter import generate_cover_letter
-
 
 # ── Agent Nodes ─────────────────────────────────────────────────
 

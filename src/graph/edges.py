@@ -11,8 +11,6 @@ from langchain_core.messages import HumanMessage
 from langchain_core.prompts import ChatPromptTemplate
 
 from src.llm import get_llm
-from src.graph.state import AgentIntent
-
 
 # ── Intent Classification Prompt ────────────────────────────────
 

@@ -4,14 +4,9 @@ Tests for the LangGraph workflow — verifies graph structure and routing.
 
 from __future__ import annotations
 
-import pytest
-from unittest.mock import AsyncMock, patch
-
-from src.graph.state import CareerFlowState
 from src.graph.edges import route_by_intent, should_retry
 from src.tools.ats_scorer import score_resume
 from src.tools.skill_matcher import match_skills, normalize_skill
-
 
 # ── Test Routing Logic ──────────────────────────────────────────
 

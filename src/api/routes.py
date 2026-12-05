@@ -4,13 +4,12 @@ FastAPI route handlers for CareerFlow AI.
 
 from __future__ import annotations
 
-from fastapi import APIRouter, UploadFile, File, HTTPException
-from langchain_core.messages import HumanMessage, AIMessage
+from fastapi import APIRouter, File, HTTPException, UploadFile
+from langchain_core.messages import AIMessage, HumanMessage
 
-from src.api.schemas import ChatRequest, ChatResponse, ResumeUploadResponse, HealthResponse
+from src.api.schemas import ChatRequest, ChatResponse, HealthResponse, ResumeUploadResponse
 from src.graph.workflow import build_graph
 from src.tools.pdf_parser import extract_text_from_bytes
-
 
 router = APIRouter()
 

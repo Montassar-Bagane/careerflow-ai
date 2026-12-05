@@ -16,7 +16,6 @@ from src.agents._helpers import parse_llm_json, safe_qdrant_upsert
 from src.llm import get_llm
 from src.tools.ats_scorer import score_resume
 
-
 SYSTEM_PROMPT = """You are an expert Resume Analyst specializing in ATS (Applicant Tracking System) optimization.
 
 Your job is to analyze a resume and provide:

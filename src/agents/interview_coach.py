@@ -11,6 +11,7 @@ Responsibilities:
 from __future__ import annotations
 
 import json
+
 from langchain_core.prompts import ChatPromptTemplate
 
 from src.agents._helpers import get_latest_user_message, safe_qdrant_search

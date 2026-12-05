@@ -14,7 +14,6 @@ from langchain_core.prompts import ChatPromptTemplate
 
 from src.llm import get_llm
 
-
 SYSTEM_PROMPT = """You are an expert Resume Writer and ATS Optimization Specialist.
 
 Your task is to take a resume (or specific sections) and rewrite them to maximize ATS compatibility and recruiter appeal.

@@ -20,7 +20,6 @@ from src.agents._helpers import (
 )
 from src.llm import get_llm
 
-
 SYSTEM_PROMPT = """You are a Job Market Intelligence Analyst specializing in the tech industry.
 
 Given a candidate profile and optional search context, your job is to:
