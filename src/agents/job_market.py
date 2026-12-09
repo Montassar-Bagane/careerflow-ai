@@ -35,14 +35,14 @@ Candidate Profile:
 - Target Role: {target_role}
 - Target Industry: {target_industry}
 
-Respond with valid JSON:
+Respond with concise valid JSON (keep total response under 650 tokens, max 3 job_matches, and 1-2 short sentences for strategic_advice):
 {{
-  "direct_answer": "Direct, helpful answer to the user's exact request (with bullet points using newlines if listing items)",
-  "recommended_titles": ["Job Title 1", "Job Title 2"],
+  "direct_answer": "Direct, helpful answer to the user's exact request (3-4 concise bullet points using newlines)",
+  "recommended_titles": ["Job Title 1", "Job Title 2", "Job Title 3"],
   "market_insights": {{
     "trending_skills": ["..."],
     "demand_level": "high/medium/low",
-    "market_summary": "Brief 2-3 sentence market analysis"
+    "market_summary": "Brief 2-sentence market analysis"
   }},
   "job_matches": [
     {{
@@ -52,10 +52,10 @@ Respond with valid JSON:
       "match_score": 85,
       "matching_skills": ["..."],
       "missing_requirements": ["..."],
-      "recommendation": "Why this is a good fit"
+      "recommendation": "1 short sentence on why this fits"
     }}
   ],
-  "strategic_advice": "Concise actionable advice"
+  "strategic_advice": "1-2 concise, complete sentences of actionable advice."
 }}"""
 
 

@@ -102,10 +102,16 @@ def check_backend_health(api_base: str) -> tuple[bool, str]:
 
 
 def format_numbered_text(text: str) -> str:
-    """Put inline numbered items like '1) ... 2) ...' onto separate lines."""
+    """Put inline numbered items like '1) ... 2) ...' onto separate lines and trim trailing fragments."""
     if not text:
         return ""
-    return re.sub(r"\s+(?=\d+[.)]\s)", "\n\n", text.strip())
+    cleaned = text.strip()
+    # If truncated mid-sentence, trim back to last sentence boundary if one exists
+    if cleaned and cleaned[-1] not in ".!?\"')":
+        last_dot = max(cleaned.rfind(". "), cleaned.rfind("! "), cleaned.rfind("? "))
+        if last_dot > 20:
+            cleaned = cleaned[: last_dot + 1]
+    return re.sub(r"\s+(?=\d+[.)]\s)", "\n\n", cleaned)
 
 
 def extract_json(text: str) -> dict | None:
