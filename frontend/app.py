@@ -215,8 +215,6 @@ def render_structured_response(text: str, agent: str) -> None:
             st.info(format_numbered_text(insights.get("market_summary", "")))
         for job in data.get("job_matches", []):
             with st.expander(f"💼 {job.get('title', 'Role')} — Match: {job.get('match_score', 'N/A')}%"):
-                if job.get("url"):
-                    st.markdown(f"🔗 **Link:** [{job['url']}]({job['url']})")
                 st.write(job.get("recommendation", ""))
                 st.write("**Matching skills:**", ", ".join(job.get("matching_skills", [])))
                 st.write("**Missing:**", ", ".join(job.get("missing_requirements", [])))

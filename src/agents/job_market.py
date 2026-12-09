@@ -16,17 +16,16 @@ from src.agents._helpers import (
     get_latest_user_message,
     parse_llm_json,
     safe_qdrant_search_async,
-    safe_web_search,
 )
 from src.llm import get_llm
 
 SYSTEM_PROMPT = """You are a Job Market Intelligence Analyst specializing in the tech industry.
 
-Given a candidate profile, user question, and optional live web search results, your job is to:
-1. **Directly answer** the user's specific question (e.g., if they ask for LinkedIn posts, specific regions, or internships, address that directly and cite real URLs from the Live Web Search Results when provided).
+Given a candidate profile and user question, your job is to:
+1. **Directly answer** the user's specific question (e.g., target roles, market positioning, regions, or internship strategy) without inventing or citing external job-posting URLs.
 2. **Identify ideal job titles** they should target.
 3. **Provide concise market insights** — trending skills, demand level, market summary.
-4. **Score compatibility** between the candidate and found/relevant roles (include `url` from web results if available).
+4. **Score compatibility** between the candidate and relevant target roles.
 
 Candidate Profile:
 - Name: {user_name}
@@ -35,9 +34,9 @@ Candidate Profile:
 - Target Role: {target_role}
 - Target Industry: {target_industry}
 
-Respond with concise valid JSON (keep total response under 650 tokens, max 3 job_matches, and 1-2 short sentences for strategic_advice):
+Respond with concise valid JSON (keep total response under 600 tokens, max 3 job_matches, and 1-2 short sentences for strategic_advice):
 {{
-  "direct_answer": "Direct, helpful answer to the user's exact request (3-4 concise bullet points using newlines)",
+  "direct_answer": "Direct, concise answer to the user's request (no external URLs)",
   "recommended_titles": ["Job Title 1", "Job Title 2", "Job Title 3"],
   "market_insights": {{
     "trending_skills": ["..."],
@@ -46,9 +45,8 @@ Respond with concise valid JSON (keep total response under 650 tokens, max 3 job
   }},
   "job_matches": [
     {{
-      "title": "Job Title or Post Title",
-      "company_type": "Company / Startup / Platform",
-      "url": "https://... (if available from search results, else empty string)",
+      "title": "Job Title",
+      "company_type": "Startup / Enterprise / Consulting",
       "match_score": 85,
       "matching_skills": ["..."],
       "missing_requirements": ["..."],
@@ -85,26 +83,14 @@ async def search_jobs(state: dict) -> dict:
 
     user_query = get_latest_user_message(state)
     base_query = user_query or f"Find job opportunities for a {target_role} in {target_industry}"
-    search_query = f"{user_query} {target_role}" if user_query else f"{target_role} {target_industry} jobs hiring"
 
-    # Gather live web search + Qdrant RAG context when available
-    web_hits = await safe_web_search(search_query, max_results=5)
+    # Gather Qdrant RAG context when available
     rag_hits = await safe_qdrant_search_async(base_query, namespace="job_descriptions", top_k=3)
 
-    context_blocks = []
-    if web_hits:
-        formatted_web = "\n".join(
-            f"- {h.get('title', '')} ({h.get('url', '')}): {h.get('content', '')[:300]}"
-            for h in web_hits
-        )
-        context_blocks.append(f"Live Web Search Results:\n{formatted_web}")
+    enriched_query = base_query
     if rag_hits:
         formatted_rag = "\n".join(f"- {h.get('text', '')[:300]}" for h in rag_hits)
-        context_blocks.append(f"Stored Job Descriptions (Qdrant):\n{formatted_rag}")
-
-    enriched_query = base_query
-    if context_blocks:
-        enriched_query = f"{base_query}\n\n" + "\n\n".join(context_blocks)
+        enriched_query = f"{base_query}\n\nStored Job Descriptions (Qdrant):\n{formatted_rag}"
 
     chain = build_job_market_chain()
 
@@ -124,8 +110,7 @@ async def search_jobs(state: dict) -> dict:
         "job_listings": job_matches,
         "current_agent": "job_market",
         "agent_logs": [
-            f"[JobMarket] Market analysis complete for role: {target_role} "
-            f"(web={len(web_hits)}, rag={len(rag_hits)})"
+            f"[JobMarket] Market analysis complete for role: {target_role} (rag={len(rag_hits)})"
         ],
         "messages": [response],
     }
