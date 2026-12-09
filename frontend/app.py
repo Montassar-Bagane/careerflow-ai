@@ -101,6 +101,13 @@ def check_backend_health(api_base: str) -> tuple[bool, str]:
         return False, "Offline / Waking up"
 
 
+def format_numbered_text(text: str) -> str:
+    """Put inline numbered items like '1) ... 2) ...' onto separate lines."""
+    if not text:
+        return ""
+    return re.sub(r"\s+(?=\d+[.)]\s)", "\n\n", text.strip())
+
+
 def extract_json(text: str) -> dict | None:
     if not text:
         return None
@@ -192,19 +199,23 @@ def render_structured_response(text: str, agent: str) -> None:
 
     # 3. Job Market
     if agent == "job_market" or "job_matches" in data:
+        if data.get("direct_answer"):
+            st.markdown(format_numbered_text(data["direct_answer"]))
         if data.get("recommended_titles"):
             st.write("**Recommended Titles:**")
             st.markdown("".join(f'<span class="pill">{t}</span>' for t in data["recommended_titles"]), unsafe_allow_html=True)
         insights = data.get("market_insights", {})
-        if insights:
-            st.info(insights.get("market_summary", ""))
+        if insights and insights.get("market_summary"):
+            st.info(format_numbered_text(insights.get("market_summary", "")))
         for job in data.get("job_matches", []):
             with st.expander(f"💼 {job.get('title', 'Role')} — Match: {job.get('match_score', 'N/A')}%"):
+                if job.get("url"):
+                    st.markdown(f"🔗 **Link:** [{job['url']}]({job['url']})")
                 st.write(job.get("recommendation", ""))
                 st.write("**Matching skills:**", ", ".join(job.get("matching_skills", [])))
                 st.write("**Missing:**", ", ".join(job.get("missing_requirements", [])))
         if data.get("strategic_advice"):
-            st.success(f"**Strategy:** {data['strategic_advice']}")
+            st.success(f"**Strategy:**\n\n{format_numbered_text(data['strategic_advice'])}")
         return
 
     # 4. Interview Coach

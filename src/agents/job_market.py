@@ -22,11 +22,11 @@ from src.llm import get_llm
 
 SYSTEM_PROMPT = """You are a Job Market Intelligence Analyst specializing in the tech industry.
 
-Given a candidate profile and optional search context, your job is to:
-1. **Analyze the candidate's strengths** relative to the current market.
+Given a candidate profile, user question, and optional live web search results, your job is to:
+1. **Directly answer** the user's specific question (e.g., if they ask for LinkedIn posts, specific regions, or internships, address that directly and cite real URLs from the Live Web Search Results when provided).
 2. **Identify ideal job titles** they should target.
-3. **Provide market insights** — trending skills, salary ranges, demand levels.
-4. **Score compatibility** between the candidate and provided job descriptions.
+3. **Provide concise market insights** — trending skills, demand level, market summary.
+4. **Score compatibility** between the candidate and found/relevant roles (include `url` from web results if available).
 
 Candidate Profile:
 - Name: {user_name}
@@ -35,26 +35,27 @@ Candidate Profile:
 - Target Role: {target_role}
 - Target Industry: {target_industry}
 
-Respond with:
+Respond with valid JSON:
 {{
-  "recommended_titles": ["Job Title 1", "Job Title 2", "..."],
+  "direct_answer": "Direct, helpful answer to the user's exact request (with bullet points using newlines if listing items)",
+  "recommended_titles": ["Job Title 1", "Job Title 2"],
   "market_insights": {{
     "trending_skills": ["..."],
     "demand_level": "high/medium/low",
-    "avg_salary_range": "range in context",
-    "market_summary": "Brief market analysis"
+    "market_summary": "Brief 2-3 sentence market analysis"
   }},
   "job_matches": [
     {{
-      "title": "Job Title",
-      "company_type": "Startup / Enterprise / ...",
+      "title": "Job Title or Post Title",
+      "company_type": "Company / Startup / Platform",
+      "url": "https://... (if available from search results, else empty string)",
       "match_score": 85,
       "matching_skills": ["..."],
       "missing_requirements": ["..."],
       "recommendation": "Why this is a good fit"
     }}
   ],
-  "strategic_advice": "Overall career strategy recommendation"
+  "strategic_advice": "Concise actionable advice"
 }}"""
 
 
@@ -84,9 +85,10 @@ async def search_jobs(state: dict) -> dict:
 
     user_query = get_latest_user_message(state)
     base_query = user_query or f"Find job opportunities for a {target_role} in {target_industry}"
+    search_query = f"{user_query} {target_role}" if user_query else f"{target_role} {target_industry} jobs hiring"
 
     # Gather live web search + Qdrant RAG context when available
-    web_hits = await safe_web_search(f"{target_role} {target_industry} jobs hiring", max_results=4)
+    web_hits = await safe_web_search(search_query, max_results=5)
     rag_hits = await safe_qdrant_search_async(base_query, namespace="job_descriptions", top_k=3)
 
     context_blocks = []
