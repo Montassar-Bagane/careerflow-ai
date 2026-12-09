@@ -105,13 +105,21 @@ def extract_json(text: str) -> dict | None:
     if not text:
         return None
     cleaned = text.strip()
-    match = re.search(r"```(?:json)?\s*([\s\S]*?)```", cleaned)
+    match = re.search(r"```(?:json)?\s*([\s\S]*?)(?:```|$)", cleaned)
     if match:
         cleaned = match.group(1).strip()
     try:
         parsed = json.loads(cleaned)
         return parsed if isinstance(parsed, dict) else None
     except Exception:
+        # Attempt lightweight repair if response was truncated at max_tokens
+        if cleaned.startswith("{"):
+            for suffix in ("}", '"}', '"]}', '"}]}', '"]}}', '"}]}}'):
+                try:
+                    parsed = json.loads(cleaned + suffix)
+                    return parsed if isinstance(parsed, dict) else None
+                except Exception:
+                    continue
         return None
 
 
@@ -215,15 +223,45 @@ def render_structured_response(text: str, agent: str) -> None:
                 st.info(f"**Polished Model Answer:**\n\n{data['model_answer']}")
             return
 
-    # 5. Cover Letter
+    # 5. Resume Optimizer
+    if agent == "resume_optimizer" or "optimized_sections" in data:
+        sections = data.get("optimized_sections", {})
+        if sections.get("summary"):
+            st.info(f"**Optimized Summary:**\n\n{sections['summary']}")
+        for item in sections.get("experience", []):
+            if isinstance(item, dict):
+                with st.expander(f"✍️ {item.get('optimized', '')[:80]}..."):
+                    st.write("**Original:**", item.get("original", ""))
+                    st.success(f"**Optimized:** {item.get('optimized', '')}")
+                    if item.get("changes"):
+                        st.caption(f"Why: {item['changes']}")
+        if sections.get("skills"):
+            st.write("**Prioritized Skills:**")
+            st.markdown("".join(f'<span class="pill">{s}</span>' for s in sections["skills"]), unsafe_allow_html=True)
+        if data.get("keywords_added"):
+            st.write("**Keywords Added:**", ", ".join(data["keywords_added"]))
+        return
+
+    # 6. Cover Letter
     if agent == "cover_letter" and "cover_letter" in data:
         st.text_area("Generated Cover Letter (ready to copy)", value=data["cover_letter"], height=260)
         if data.get("customization_notes"):
             st.caption("Tailored highlights: " + " · ".join(data["customization_notes"]))
         return
 
-    # Fallback: pretty JSON
-    st.markdown(f"```json\n{json.dumps(data, indent=2, ensure_ascii=False)}\n```")
+    # Fallback: human-readable sections instead of raw JSON
+    for key, value in data.items():
+        title = key.replace("_", " ").title()
+        if isinstance(value, list):
+            st.subheader(title)
+            for item in value:
+                st.markdown(f"- {item}" if not isinstance(item, dict) else f"- {', '.join(f'**{k}**: {v}' for k, v in item.items())}")
+        elif isinstance(value, dict):
+            st.subheader(title)
+            for k, v in value.items():
+                st.markdown(f"- **{k.replace('_', ' ').title()}:** {v}")
+        else:
+            st.markdown(f"**{title}:** {value}")
 
 
 def queue_prompt(prompt_text: str) -> None:

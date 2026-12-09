@@ -17,7 +17,7 @@ from src.config import get_settings
 def get_groq_llm(
     model: str | None = None,
     temperature: float = 0.0,
-    max_tokens: int = 750,
+    max_tokens: int = 850,
     **kwargs,
 ) -> BaseChatModel:
     """Return a Groq-backed ChatModel (cloud, fast, free tier)."""
