@@ -32,7 +32,7 @@ User message: {message}"""
 
 async def classify_intent(message: str) -> str:
     """Classify user message into an agent intent."""
-    llm = get_llm(purpose="router", temperature=0.0)
+    llm = get_llm(purpose="router", temperature=0.0, max_tokens=32)
 
     prompt = ChatPromptTemplate.from_messages([
         ("human", ROUTER_PROMPT),

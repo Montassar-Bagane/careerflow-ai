@@ -285,14 +285,29 @@ with st.sidebar:
                     response = httpx.post(f"{API_BASE}/upload-resume", files=files, timeout=30)
                     if response.status_code == 200:
                         data = response.json()
-                        st.session_state.resume_text = data["text"]
-                        st.session_state.last_uploaded_file = file_sig
+                        extracted = (data.get("text") or "").strip()
+                        if extracted:
+                            st.session_state.resume_text = extracted
+                            st.session_state.last_uploaded_file = file_sig
+                        else:
+                            st.warning("⚠️ No text extracted from this PDF (it may be scanned/image-only). Paste your CV text below instead.")
                     else:
                         st.error(f"❌ Error: {response.json().get('detail', 'Unknown error')}")
                 except httpx.ConnectError:
                     st.error("❌ Cannot connect to API backend.")
                 except Exception as e:
                     st.error(f"❌ Upload failed: {e}")
+
+    with st.expander("📋 Or Paste Resume Text"):
+        pasted_cv = st.text_area(
+            "Paste CV text",
+            value=st.session_state.resume_text,
+            placeholder="Paste your resume text here if PDF extraction is empty...",
+            height=120,
+            label_visibility="collapsed",
+        )
+        if pasted_cv.strip() != st.session_state.resume_text:
+            st.session_state.resume_text = pasted_cv.strip()
 
     if st.session_state.resume_text:
         st.success(f"✅ Resume loaded ({len(st.session_state.resume_text):,} chars)")
