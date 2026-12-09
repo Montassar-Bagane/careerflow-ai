@@ -12,7 +12,7 @@ from __future__ import annotations
 
 from langchain_core.prompts import ChatPromptTemplate
 
-from src.agents._helpers import parse_llm_json, safe_qdrant_upsert
+from src.agents._helpers import parse_llm_json, safe_qdrant_upsert_async
 from src.llm import get_llm
 from src.tools.ats_scorer import score_resume
 
@@ -93,7 +93,7 @@ async def analyze_resume(state: dict) -> dict:
     job_desc = state.get("target_job_description", "")
     job_keywords = [w.strip(",.") for w in job_desc.split() if len(w) > 3][:15] if job_desc else None
     ats_report = score_resume(resume_text, job_keywords=job_keywords)
-    indexed_count = safe_qdrant_upsert(
+    indexed_count = await safe_qdrant_upsert_async(
         documents=[resume_text[:4000]],
         metadatas=[{"target_role": target_role, "ats_baseline": ats_report.total_score}],
         namespace="resumes",

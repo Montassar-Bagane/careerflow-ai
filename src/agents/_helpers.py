@@ -60,6 +60,36 @@ def safe_qdrant_upsert(
         return 0
 
 
+async def safe_qdrant_search_async(query: str, namespace: str, top_k: int = 3) -> list[dict[str, Any]]:
+    """Non-blocking Qdrant search with a short timeout so agents never hang."""
+    import asyncio
+
+    try:
+        return await asyncio.wait_for(
+            asyncio.to_thread(safe_qdrant_search, query, namespace, top_k),
+            timeout=5.0,
+        )
+    except Exception:
+        return []
+
+
+async def safe_qdrant_upsert_async(
+    documents: list[str],
+    metadatas: list[dict[str, Any]] | None = None,
+    namespace: str = "default",
+) -> int:
+    """Non-blocking Qdrant upsert with a short timeout so agents never hang."""
+    import asyncio
+
+    try:
+        return await asyncio.wait_for(
+            asyncio.to_thread(safe_qdrant_upsert, documents, metadatas, namespace),
+            timeout=5.0,
+        )
+    except Exception:
+        return 0
+
+
 async def safe_web_search(query: str, max_results: int = 4) -> list[dict[str, Any]]:
     """Run Tavily web search only when TAVILY_API_KEY is configured."""
     if not get_settings().has_tavily:

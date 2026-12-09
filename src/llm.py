@@ -27,6 +27,8 @@ def get_groq_llm(
         api_key=cfg.groq_api_key,
         model=model or cfg.groq_model,
         temperature=temperature,
+        timeout=45.0,
+        max_retries=2,
         **kwargs,
     )
 

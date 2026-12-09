@@ -14,7 +14,7 @@ import json
 
 from langchain_core.prompts import ChatPromptTemplate
 
-from src.agents._helpers import get_latest_user_message, safe_qdrant_search
+from src.agents._helpers import get_latest_user_message, safe_qdrant_search_async
 from src.config import get_settings
 from src.llm import get_llm
 
@@ -107,7 +107,7 @@ async def coach_interview(state: dict) -> dict:
         interview_type = "system_design"
 
     # Pull RAG context from Qdrant or local question bank
-    rag_hits = safe_qdrant_search(f"{target_role} {interview_type}", namespace="interview_questions", top_k=3)
+    rag_hits = await safe_qdrant_search_async(f"{target_role} {interview_type}", namespace="interview_questions", top_k=3)
     sample_qs = _load_sample_questions(interview_type)
     reference_qs = [h["text"] for h in rag_hits] or sample_qs
 

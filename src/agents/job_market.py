@@ -15,7 +15,7 @@ from langchain_core.prompts import ChatPromptTemplate
 from src.agents._helpers import (
     get_latest_user_message,
     parse_llm_json,
-    safe_qdrant_search,
+    safe_qdrant_search_async,
     safe_web_search,
 )
 from src.llm import get_llm
@@ -87,7 +87,7 @@ async def search_jobs(state: dict) -> dict:
 
     # Gather live web search + Qdrant RAG context when available
     web_hits = await safe_web_search(f"{target_role} {target_industry} jobs hiring", max_results=4)
-    rag_hits = safe_qdrant_search(base_query, namespace="job_descriptions", top_k=3)
+    rag_hits = await safe_qdrant_search_async(base_query, namespace="job_descriptions", top_k=3)
 
     context_blocks = []
     if web_hits:

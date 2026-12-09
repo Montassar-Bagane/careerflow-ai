@@ -51,7 +51,7 @@ class TestAgentsWithMocks:
         )
         with (
             patch("src.agents.resume_analyzer.build_resume_analyzer_chain", return_value=fake_chain),
-            patch("src.agents.resume_analyzer.safe_qdrant_upsert", return_value=0),
+            patch("src.agents.resume_analyzer.safe_qdrant_upsert_async", return_value=0),
         ):
             res = await analyze_resume({
                 "resume_text": "John Doe\nSkills: Python, Docker\nExperience: Built APIs improving speed by 30%",
@@ -87,7 +87,7 @@ class TestAgentsWithMocks:
         fake_chain.ainvoke = AsyncMock(return_value=AIMessage(content='{"questions": []}'))
         with (
             patch("src.agents.interview_coach.build_interview_coach_chain", return_value=fake_chain),
-            patch("src.agents.interview_coach.safe_qdrant_search", return_value=[]),
+            patch("src.agents.interview_coach.safe_qdrant_search_async", return_value=[]),
         ):
             res = await coach_interview({
                 "target_role": "AI Engineer",

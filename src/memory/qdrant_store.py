@@ -40,9 +40,10 @@ class QdrantMemory:
                 self._client = QdrantClient(
                     url=self.qdrant_url,
                     api_key=self.qdrant_api_key,
+                    timeout=5.0,
                 )
             else:
-                self._client = QdrantClient(url=self.qdrant_url)
+                self._client = QdrantClient(url=self.qdrant_url, timeout=5.0)
         return self._client
 
     @property
